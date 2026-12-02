@@ -62,7 +62,7 @@ jobs:
       # Credentials for the S3 state backend. For a non-AWS S3-compatible store
       # (e.g. Wasabi), remove this step and instead add AWS_ACCESS_KEY_ID and
       # AWS_SECRET_ACCESS_KEY to `env:` above from repository secrets.
-      - uses: aws-actions/configure-aws-credentials@e1253824e5c10ff9df46874f81ed3ec929e19cfd # v6.3.0
+      - uses: aws-actions/configure-aws-credentials@45666896f5d8e0f10ae255413f3a4cdd03bdc8f5 # v6.3.1
         with:
           # Must match `region` in cluster/terraform.tfvars.
           aws-region: us-west-1
