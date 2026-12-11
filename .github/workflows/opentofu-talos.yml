@@ -156,6 +156,21 @@ jobs:
       - name: Check plan result
         if: steps.plan.outcome == 'failure'
         run: exit 1
+      # Only the newest commit on main may apply. Re-running an old run would
+      # otherwise re-apply that commit's code and silently undo everything
+      # merged since, without a plan anyone reviewed. To roll back, revert the
+      # commit in a PR instead. If two merges land close together, the first
+      # run stops here and the second applies both.
+      - name: Refuse to apply a stale commit
+        if: github.ref == 'refs/heads/main'
+        # git, not the gh CLI: this runs on a self-hosted runner, and the repo is
+        # public, so no credentials are needed.
+        run: |
+          head="$(git ls-remote "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" refs/heads/main | cut -f1)"
+          if [ "$head" != "$GITHUB_SHA" ]; then
+            echo "::error::Not applying: $GITHUB_SHA is not the head of main ($head). To roll back, revert the commit in a PR."
+            exit 1
+          fi
       # -parallelism=1 upgrades one node at a time, so an OS upgrade never
       # reboots two control planes at once and loses etcd quorum (cluster/main.tf).
       - if: github.ref == 'refs/heads/main'
